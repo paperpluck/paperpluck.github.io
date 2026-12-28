@@ -350,6 +350,13 @@ def quality(it):
     q = 1 - math.prod(1 - p for p in parts)
     return round(max(0.12, q), 3)
 
+def stale(venue, editions):
+    """A paper posted now but accepted at an earlier year's conference."""
+    m = re.match(r"(.+) (20\d\d)$", venue or "")
+    if not m: return False
+    newest = [int(e[-4:]) for e in editions if e[:-5] == m[1]]
+    return int(m[2]) < (newest[0] if newest else (NOW - dt.timedelta(days=120)).year)
+
 def prune(items, wanted=(), editions=()):
     """Drop old and off-topic items; keep unproven arXiv papers only when they match closely."""
     keep, quota, skip = [], {}, set(CFG["exclude_arxiv"])
@@ -358,6 +365,8 @@ def prune(items, wanted=(), editions=()):
         if not it["date"] or arxiv_id(it["url"]) in skip:
             continue
         if it["kind"] != "paper" and (it.pop("offtopic", False) or ("points" in it["signals"] and OFFTOPIC.search(it["title"]))):
+            continue
+        if it["kind"] == "paper" and not it.get("edition") and stale(it.get("venue"), editions) and not it["signals"].get("editor"):
             continue
         if it["kind"] == "workshop":
             today = NOW.date().isoformat()

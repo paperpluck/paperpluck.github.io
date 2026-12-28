@@ -92,6 +92,7 @@ LINKS = '<a href="https://arxiv.org/x">arXiv</a>License: arXiv.org perpetual<a h
 w = {"title": "x"}
 assert figures.paper_figure(lambda u, **k: b"" if "robots" in u else LINKS.encode(), "2612.00001", w) is None and w["project"] == "https://mine.example/city", w
 import cards
+assert c.stale("NeurIPS 2025", ["NeurIPS 2026"]) and not c.stale("ICCV 2025", ["ICCV 2025"]) and not c.stale("CVPR 2027", ["CVPR 2026"]) and not c.stale(None, [])
 SRC = "It is 3.5x faster on 12 tasks."
 good = {"tldr": "Runs 3.5x faster.", "problem": "", "solution": "Skips steps."}
 assert cards.checked(good, SRC) == good

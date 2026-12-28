@@ -31890,42 +31890,6 @@
   },
   {
    "kind": "paper",
-   "title": "STR-Bamba: A Hybrid Encoder-Decoder Foundation Model Unifying Molecular String Representations",
-   "url": "https://arxiv.org/abs/2612.35090",
-   "date": "2026-12-21",
-   "signals": {
-    "venue": "accepted"
-   },
-   "evidence": [
-    {
-     "label": "Accepted, NeurIPS 2025",
-     "source": "authors' note on arXiv",
-     "url": "https://arxiv.org/abs/2612.35090"
-    }
-   ],
-   "summary": "We introduce STR-Bamba, a large encoder-decoder chemical foundation model based on the Bamba architecture, a hybrid of Transformer and Mamba-2 layers, designed to support multi-representational inputs.",
-   "text": "Most chemical language models are trained on a single textual molecular representation using self-supervised learning over large unlabeled corpora. Relying on one representation may lose structural or semantic information captured by other formats and may limit generalization across molecular encodings. To address this, we incorporate multiple textual representations, including SMILES, SELFIES, molecular formula, IUPAC name, InChI, serialized polymer graph (SPG), and electrolyte formulations, in",
-   "by": "Emilio Vital Brazil, Victor Y. Shirasuna, Eduardo Soares",
-   "venue": "NeurIPS 2025",
-   "rel": {
-    "llm": 0.63,
-    "multimodal": 0.41,
-    "architectures": 0.57,
-    "representation": 0.8,
-    "ssl": 0.54,
-    "agents": 0.22,
-    "efficient": 0.22
-   },
-   "quality": 0.4,
-   "id": "2612.35090",
-   "card": {
-    "tldr": "STR-Bamba unifies multiple molecular string representations in a foundation model, showing cross-representation alignment in the latent space.",
-    "problem": "Training chemical language models on a single textual representation may lose structural or semantic information and limit generalization.",
-    "solution": "STR-Bamba, a hybrid encoder-decoder model, incorporates SMILES, SELFIES, formula, IUPAC, InChI, SPG, and electrolyte formulations."
-   }
-  },
-  {
-   "kind": "paper",
    "title": "From Variation to Violation: Learning 3D Anomaly Shapes from Normal Surfaces",
    "url": "https://arxiv.org/abs/2612.34061",
    "date": "2026-12-21",
@@ -32702,42 +32666,6 @@
     "tldr": "Domain-specialized LLMs achieve performance comparable to large closed-source models on well-log interpretation.",
     "problem": "The performance of LLMs for well-log interpretation, which requires reasoning over long, multivariate, depth-indexed measurements, is largely unknown.",
     "solution": "Petrophys converts logs to structured contexts, and WellLog-LLM is post-trained with DPO and GRPO, refined by GRCO."
-   }
-  },
-  {
-   "kind": "paper",
-   "title": "Reparameterizing Hybrid Markov Logic Networks to handle Covariate-Shift in Representations",
-   "url": "https://arxiv.org/abs/2612.37893",
-   "date": "2026-12-22",
-   "signals": {
-    "venue": "accepted"
-   },
-   "evidence": [
-    {
-     "label": "Accepted, UAI 2025",
-     "source": "authors' note on arXiv",
-     "url": "https://arxiv.org/abs/2612.37893"
-    }
-   ],
-   "summary": "We evaluate our approach on Graph Neural Networks and show that our approach outperforms state-of-the-art methods that combine relational knowledge with DNN embeddings when we introduce covariate shifts in the embeddings.",
-   "text": "We utilize Hybrid Markov Logic Networks (HMLNs) to combine embeddings learned from a Deep Neural Network (DNN) with symbolic relational knowledge. Since a DNN may not always learn optimal embeddings, we develop a mixture model to reduce variance in the HMLN parameterization. Further, we perform inference in our model that is robust to covariate shifts that may occur in the DNN embeddings by reparameterizing the HMLN. We evaluate our approach on Graph Neural Networks and show that our approach ou",
-   "by": "Anup Shakya, Abisha Thapa Magar, Somdeb Sarkhel",
-   "venue": "UAI 2025",
-   "rel": {
-    "llm": 0.22,
-    "videound": 0.21,
-    "architectures": 0.48,
-    "representation": 0.78,
-    "ssl": 0.21,
-    "efficient": 0.24,
-    "compression": 0.32
-   },
-   "quality": 0.4,
-   "id": "2612.37893",
-   "card": {
-    "tldr": "Reparameterizing HMLNs reduces variance and enables robust inference in DNN embeddings facing covariate shifts.",
-    "problem": "DNN embeddings may not always learn optimal representations, and inference can be sensitive to covariate shifts.",
-    "solution": "A mixture model reduces variance in HMLN parameterization, and HMLN reparameterization allows for covariate-shift robust inference."
    }
   },
   {
