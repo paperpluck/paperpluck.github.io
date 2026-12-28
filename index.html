@@ -152,7 +152,8 @@ const HALF={paper:25,conference:500,article:100,tutorial:400};      // days unti
 let st={on:['genmodels','rendering','threed','inverse','probabilistic','representation'],own:[],saved:{},hidden:[]},feed=null,tab='today',more={},area=null;
 if(location.hash.startsWith('#from=')){               // topics and saved papers brought over from the old address, once
   try{const o=JSON.parse(decodeURIComponent(location.hash.slice(6))),str=x=>typeof x=='string',ok=i=>i&&str(i.id)&&str(i.title)&&str(i.date)&&Array.isArray(i.evidence)&&i.rel&&typeof i.rel=='object';
-    if(!localStorage.getItem(KEY))localStorage.setItem(KEY,JSON.stringify({v:+o.v||0,on:(o.on||[]).filter(str),own:(o.own||[]).filter(x=>x&&str(x.w)).map(x=>({w:x.w.slice(0,40),on:!!x.on})),saved:Object.fromEntries(Object.entries(o.saved||{}).filter(([,i])=>ok(i))),hidden:(o.hidden||[]).filter(str)}))}catch{}
+    const now=JSON.parse(localStorage.getItem(KEY)||'{}');
+    if(!localStorage.getItem('paperpluck-moved'))localStorage.setItem(KEY,JSON.stringify({...now,v:+o.v||0,on:(o.on||[]).filter(str),own:(o.own||[]).filter(x=>x&&str(x.w)).map(x=>({w:x.w.slice(0,40),on:!!x.on})),saved:{...Object.fromEntries(Object.entries(o.saved||{}).filter(([,i])=>ok(i))),...now.saved},hidden:(o.hidden||[]).filter(str)}));localStorage.setItem('paperpluck-moved','1')}catch{}
   history.replaceState(null,'',location.pathname);
 }
 let stored=false;try{const o=JSON.parse(localStorage.getItem(KEY));if(o){st={...st,v:0,...o};stored=true}}catch{}
