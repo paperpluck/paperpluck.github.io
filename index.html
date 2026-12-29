@@ -38,6 +38,7 @@ svg.art{display:block;width:100%;height:100%}
 <style>
 header{padding-block:1.3rem .4rem}
 .bar{display:flex;align-items:center;gap:1rem}
+#about{max-width:68ch;margin-top:.55rem;color:var(--muted)}
 h1{display:flex;align-items:center;gap:.55rem;font-size:1.5rem;font-weight:800;letter-spacing:-.04em}
 #savedBtn{margin-left:auto;min-height:44px;padding:0 1rem;border:1.5px solid var(--line);border-radius:99px;background:none;font-weight:600}
 #savedBtn:hover,#savedBtn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
@@ -73,6 +74,7 @@ h1{display:flex;align-items:center;gap:.55rem;font-size:1.5rem;font-weight:800;l
 </style>
 <header class="w">
  <div class="bar"><h1><img src="/icon-192.png" alt="" width="38" height="38">PaperPluck</h1><button id="savedBtn" aria-pressed="false">Saved</button></div>
+ <p id="about">PaperPluck finds AI research worth reading, from new papers and top conferences to blogs and tutorials. Pick your topics and get five things to read each day, with short summaries.</p>
  <div class="lead"><h2>Trending in AI this week</h2><p id="state">Tap a tile to look inside it.</p></div>
  <div id="map" role="group" aria-label="Trending topics, sized by this week’s votes"></div>
  <p id="key"></p>
@@ -106,7 +108,7 @@ main{padding-block:1.8rem 3.5rem;min-height:60vh}
 #popin{padding:0 1.6rem 1.5rem}#popin h2{font-size:1.35rem;line-height:1.2;letter-spacing:-.02em}#popin h3{margin-top:1.1rem;font-size:1rem}#popin h3+p{margin-top:.2rem}#popin .abs{margin-top:.9rem;line-height:1.6}#popin .fine{margin-top:1.1rem;padding-top:.8rem;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
 #popin .no{min-height:44px;margin-top:.6rem;padding:0;border:0;background:none;color:var(--muted);font-size:.9rem}#popin .no:hover{text-decoration:underline}
 #said{position:fixed;z-index:9;left:50%;bottom:1.5rem;transform:translateX(-50%);padding:.7rem 1.2rem;border-radius:99px;background:var(--ink);color:var(--background);font-weight:600;opacity:0;pointer-events:none;transition:opacity .15s}#said.on{opacity:1}
-.share body>*:not(header){display:none}.share header{width:1120px;padding-block:26px}.share #savedBtn,.share .own,.share #key,.share .lead p{display:none}.share #map{height:432px!important}.share .lead{margin:.4rem 0 1rem}.share h1{font-size:1.9rem}.share .lead h2{font-size:3.1rem}.share .tile .k{display:none}
+.share body>*:not(header){display:none}.share header{width:1120px;padding-block:26px}.share #savedBtn,.share #about,.share .own,.share #key,.share .lead p{display:none}.share #map{height:432px!important}.share .lead{margin:.4rem 0 1rem}.share h1{font-size:1.9rem}.share .lead h2{font-size:3.1rem}.share .tile .k{display:none}
 .today{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4rem;align-items:start}
 .today .it:first-child{grid-column:1/-1}
 .today .it.shown:first-child{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
