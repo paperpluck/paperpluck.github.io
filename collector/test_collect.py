@@ -92,6 +92,7 @@ LINKS = '<a href="https://arxiv.org/x">arXiv</a>License: arXiv.org perpetual<a h
 w = {"title": "x"}
 assert figures.paper_figure(lambda u, **k: b"" if "robots" in u else LINKS.encode(), "2612.00001", w) is None and w["project"] == "https://mine.example/city", w
 import cards
+assert not c.backed({"signals": {}, "evidence": []}) and c.backed({"signals": {"upvotes": 3}, "evidence": []}) and c.backed({"signals": {}, "venue": "ECCV 2026"})
 assert c.stale("NeurIPS 2025", ["NeurIPS 2026"]) and not c.stale("ICCV 2025", ["ICCV 2025"]) and not c.stale("CVPR 2027", ["CVPR 2026"]) and not c.stale(None, [])
 SRC = "It is 3.5x faster on 12 tasks."
 good = {"tldr": "Runs 3.5x faster.", "problem": "", "solution": "Skips steps."}
@@ -112,7 +113,7 @@ assert q[1]["card"] == good and "card" not in q[0] and q[0]["nocard"]
 assert json.loads(cards.BACKSLASH.sub(r"\\\\", r'{"a": "$62\times$ and \"x\" \u00e9"}'))["a"] == '$62\\times$ and "x" é'
 assert cards.checked({**good, "solution": "Uses 12\times less."}, SRC) is None
 page = json.loads(c.OUT.with_name("page.json").read_text())
-assert len(page["items"]) == len(feed["items"]) and all("signals" not in i for i in page["items"])
+assert len(page["items"]) == sum(i["kind"] != "paper" or c.backed(i) for i in feed["items"]) and all("signals" not in i for i in page["items"])
 long = c.merge([[{"title": "T", "url": "u", "signals": {}, "evidence": [], "text": "short"}], [{"title": "T", "url": "u", "signals": {}, "evidence": [], "text": "the whole abstract"}]])
 assert long[0]["text"] == "the whole abstract"
 asked = []

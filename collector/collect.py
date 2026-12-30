@@ -410,10 +410,16 @@ def trends(items):
 
 INTERNAL = ("signals", "tried", "tried3", "asked", "nocard", "seen", "tags", "auto", "project")
 
+def backed(i):
+    """Something besides having been uploaded: a conference, readers' votes, code people starred, or citations.
+    Papers without it wait in feed.json and appear on the page once they have some."""
+    return bool(i.get("venue") or i.get("evidence") or any(i["signals"].values()))
+
 def lean(feed):
     """page.json: the same feed without what only the collector needs, so it loads quickly on a phone."""
     items = []
     for i in feed["items"]:
+        if i["kind"] == "paper" and not backed(i): continue
         n = {k: v for k, v in i.items() if k not in INTERNAL and v not in ("", None)}
         if i.get("img", {}).get("type") == "post" and i.get("project"): n["project"] = i["project"]
         n["rel"] = {k: v for k, v in i["rel"].items() if v >= 0.3} or i["rel"]
