@@ -112,6 +112,13 @@ got = v.papers(web, c.item, c.gist, [{"name": "TMLR", "reader": "tmlr", "month":
 assert got[0]["arxiv"] == "2610.00001" and got[0]["text"] == "The whole abstract." and got[0]["edition"] == "TMLR 2026" and list(state) == ["TMLR 2026"]
 N = "<feed xmlns='http://www.w3.org/2005/Atom' xmlns:x='http://arxiv.org/schemas/atom'>" + "".join(f"<entry><id>http://arxiv.org/abs/2605.0000{n}v2</id><title>Splat {n}</title><summary>s</summary><author><name>A B</name></author><x:comment>{t}</x:comment></entry>" for n, t in enumerate(["Accepted to SIGGRAPH 2026", "SIGGRAPH Asia 2026", "Submitted to SIGGRAPH 2026"])) + "</feed>"
 assert [p["url"] for p in v.noted(lambda *a, **k: N.encode(), "SIGGRAPH", 2026).values()] == ["https://arxiv.org/abs/2605.00000"]
+full, tiny = lambda n: {str(k): {"title": f"T{k}", "url": "https://x.org/a", "by": "", "text": "t", "level": "oral", "label": "Oral"} for k in range(n)}, {2027: 30, 2026: 100}
+v.READERS["toy"] = lambda get, year: full(tiny.get(year, 0))
+run = lambda st: (v.papers(web, c.item, c.gist, [{"name": "TOY", "reader": "toy", "month": 6}], st, c.dt.datetime(2026, 12, 30)), sorted(st))[1]
+old = {"TOY 2026": {"read": "2026-12-29", "papers": 100}}
+assert run(dict(old)) == ["TOY 2027"], "a full new year replaces the old one"
+tiny[2027] = 8
+assert run(dict(old)) == ["TOY 2026"], "a list that has just started must not"
 v._rules.clear()
 import cards
 assert not c.backed({"signals": {}, "evidence": []}) and c.backed({"signals": {"upvotes": 3}, "evidence": []}) and c.backed({"signals": {}, "venue": "ECCV 2026"})

@@ -187,7 +187,7 @@ def conferences():
     import venues
     path = OUT.with_name("editions.json")
     state = json.loads(path.read_text()) if path.exists() else {}
-    out = venues.papers(get, item, gist, CFG["conferences"], state, NOW, by_title, CFG["first_year"]) + venues.workshops(get, item, short, CFG["conferences"], NOW)
+    out = venues.papers(get, item, gist, CFG["conferences"], state, NOW, by_title) + venues.workshops(get, item, short, CFG["conferences"], NOW)
     if not state:
         raise RuntimeError("no conference programme could be read")
     path.parent.mkdir(exist_ok=True)

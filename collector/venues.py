@@ -1,8 +1,8 @@
 """Conference papers and deadlines.
 
 Papers come from the public pages of each conference's own site: its lists of orals, spotlights,
-highlights and awards. Pages that robots.txt closes to robots are not read. Years from config's
-first_year on are kept side by side. A conference with nothing that recent shows its newest year. An edition is read again once a week.
+highlights and awards. Pages that robots.txt closes to robots are not read. Only the newest year is
+used: a new year replaces the old one once its list is reasonably full. An edition is read again once a week.
 Deadlines come from the open list at github.com/ccfddl/ccf-deadlines (MIT).
 """
 import csv, datetime as dt, html, io, json, re, time, urllib.error, urllib.parse, urllib.robotparser
@@ -155,7 +155,7 @@ def noted(get, name, year):
 
 READERS = {"3dv": threedv, "uai": uai, "tmlr": tmlr}
 
-def papers(get, make, gist, cfg, state, now, lookup=lambda titles: {}, first=2026):
+def papers(get, make, gist, cfg, state, now, lookup=lambda titles: {}):
     """New or re-read editions as items. `state` remembers what was read and is updated in place."""
     out = []
     for c in cfg:
@@ -163,14 +163,15 @@ def papers(get, make, gist, cfg, state, now, lookup=lambda titles: {}, first=202
         for year in range(now.year + 1, now.year - 2, -1):
             name = f"{c['name']} {year}"
             old = state.get(name)
-            if have and year < first: break        # every year from `first` on, or else just the newest one there is
+            if have: break                         # the newest year replaces the one before it
             if old and (now.date() - dt.date.fromisoformat(old["read"])).days < 7:
                 have.append(name); continue
             try:
                 got = noted(get, c["name"], year) if c.get("reader") == "noted" else READERS[c["reader"]](get, year) if c.get("reader") else edition(get, c["host"], year)
             except Exception as e:
                 print(f"  {name}: {type(e).__name__} {getattr(e, 'code', '')}"); got = {}
-            if len(got) < c.get("least", 5):
+            older = max([v["papers"] for n, v in state.items() if n[:-5] == c["name"] and int(n[-4:]) < year], default=0)
+            if len(got) < max(c.get("least", 5), older / 4):     # a list that has only just started doesn't replace a full year
                 if old: have.append(name)
                 continue
             have.append(name); state[name] = {"read": now.date().isoformat(), "papers": len(got)}
