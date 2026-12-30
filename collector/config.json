@@ -683,12 +683,14 @@
   {
    "name": "ICCV",
    "host": "iccv.thecvf.com",
-   "month": 10
+   "month": 10,
+   "years": "odd"
   },
   {
    "name": "ECCV",
    "host": "eccv.ecva.net",
-   "month": 9
+   "month": 9,
+   "years": "even"
   },
   {
    "name": "AISTATS",
@@ -757,5 +759,6 @@
   "CG/sig",
   "MX/miccai",
   "AI/bmvc"
- ]
+ ],
+ "first_year": 2026
 }

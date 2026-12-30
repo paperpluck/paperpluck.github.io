@@ -102,8 +102,8 @@ main{padding-block:1.8rem 3.5rem;min-height:60vh}
 .act button[aria-pressed=true]{color:var(--accent);font-weight:700}
 .when{color:var(--muted);font-size:.88rem;margin-top:.1rem}
 
-.venues{display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;margin:-.4rem 0 .5rem}.venues button{min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font-weight:600}.venues span{font-weight:400;font-size:.86em;opacity:.85}.venues button:hover{color:var(--ink)}.venues button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--accent)}
-@media(max-width:44rem){.venues{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1.25rem;padding-inline:1.25rem}.venues::-webkit-scrollbar{display:none}.venues button{flex:none}}
+.venues{margin:-.4rem 0 .6rem}.vrow{display:flex;align-items:baseline;gap:1.5rem}.vrow>b{flex:none;width:2.6rem;font-weight:400;color:var(--muted);font-size:.92rem}.vrow>div{display:flex;flex-wrap:wrap;gap:0 1.4rem}.venues button{min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink);font-weight:600}.venues .off{color:var(--muted);font-weight:400}.venues button:hover{border-bottom-color:var(--line)}.venues button[aria-pressed=true]{border-bottom-color:var(--accent);color:var(--accent)}
+@media(max-width:44rem){.vrow{gap:.8rem}.vrow>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-1.25rem;padding-right:1.25rem}.vrow>div::-webkit-scrollbar{display:none}.venues button{flex:none}}
 .intro{color:var(--muted);margin-bottom:1.2rem}
 #pop{width:min(100% - 2rem,42rem);max-height:min(85vh,46rem);padding:0;border:1px solid var(--line);border-radius:.8rem;background:var(--background);color:var(--ink);box-shadow:0 1.2rem 3.5rem rgb(9 20 35/.35)}#pop::backdrop{background:rgb(12 20 30/.5)}
 #pop .x{position:sticky;top:0;display:block;width:100%;padding:.5rem;background:var(--background);line-height:0}#pop .x button{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none}#pop .x button:hover{background:var(--off)}#pop .x svg{width:1.2rem;height:1.2rem;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
@@ -138,7 +138,7 @@ footer p{max-width:72ch;margin-bottom:.6rem}footer summary{cursor:pointer;min-he
 </style>
 <footer><div class="w">
  <details><summary>How it chooses, and where it looks</summary>
- <p>Conference papers come from the conferences’ own public pages: orals, spotlights, highlights and awards from the newest year of each, with a new selection every week. UAI marks no orals, so any accepted paper can appear. TMLR is a journal, and only papers its editors certified are used. SIGGRAPH and SIGGRAPH Asia papers are the ones whose authors say so on arXiv, so some are missing. Papers with no conference, votes, code stars or citations behind them are left out until they have some. Items are ranked by how closely they match your topics, how much evidence supports them (conference awards, votes, reader points, citations, code) and how fresh they are. A paper too new to have votes is never marked down for it. The daily five avoids repeating a subject, and leaves out papers you were shown in the last three weeks.</p>
+ <p>Conference papers come from the conferences’ own public pages: orals, spotlights, highlights and awards with a new selection every week. UAI marks no orals, so any accepted paper can appear. TMLR is a journal, and only papers its editors certified are used. SIGGRAPH and SIGGRAPH Asia papers are the ones whose authors say so on arXiv, so some are missing. Papers with no conference, votes, code stars or citations behind them are left out until they have some. Items are ranked by how closely they match your topics, how much evidence supports them (conference awards, votes, reader points, citations, code) and how fresh they are. A paper too new to have votes is never marked down for it. The daily five avoids repeating a subject, and leaves out papers you were shown in the last three weeks.</p>
  <p>Trending topics are not a fixed list. Each day the papers from Hugging Face’s last two weeks are grouped by what they say, and each group is named after the phrase its papers share. A paper counts once. Groups without a clear name are left out, and the smallest tiles are drawn a little larger so you can read them.</p>
  <p>Pictures are figures from the papers, shown when the authors chose a Creative Commons licence, or the preview image a page offers for links to it. The credit is under Full abstract.</p>
  <p>The TLDR, problem and solution on paper cards are written by a small open AI model that reads only the abstract. An answer with a number the abstract doesn’t contain, or a result word it doesn’t use, is thrown away. It can still be wrong, so check the paper before relying on it.</p>
@@ -329,7 +329,7 @@ async function share(i){
   try{await navigator.clipboard.writeText(i.url);say('Link copied')}catch{prompt('Copy this link',i.url)}
 }
 const TABS=[['today','Today'],['papers','New papers'],['conf','Conferences'],['articles','Articles'],['tutorials','Tutorials'],['workshops','Deadlines']];
-const isConf=i=>i.edition||+String(i.venue||'').slice(-4)>=Math.max(...feed.items.map(x=>+String(x.edition||'0').slice(-4)));   // last year's papers count as conference papers only where nothing newer exists
+const isConf=i=>i.edition||+String(i.venue||'').slice(-4)>=feed.first_year;
 const FILTER={papers:i=>i.kind=='paper'&&!isConf(i),conf:i=>i.kind=='paper'&&isConf(i),articles:i=>i.kind=='article',tutorials:i=>i.kind=='tutorial',workshops:i=>i.kind=='workshop'};
 const showAll=on=>{st.on=on?feed.topics.map(t=>t.id):[];for(const o of st.own)o.on=on;keep();if(tab.startsWith('hot:'))tab='today';draw()};
 function status(){                                  // either your topics or one trend decides what is below, never both
@@ -355,13 +355,20 @@ function list(){
   const gone=i=>i.due?local(i.due)<Date.now()-DAY:false;
   if(tab=='workshops')l.sort((a,b)=>gone(a)-gone(b)||((a.due||'9999')<(b.due||'9999')?-1:1));
   let lead='';
-  if(tab=='conf'&&l.length){                         // one button per conference that has something for these topics
-    const of=i=>i.edition||i.venue,n={};for(const i of l)n[of(i)]=(n[of(i)]||0)+1;
-    const main=new Set(feed.items.map(i=>i.edition).filter(Boolean)),eds=Object.keys(n).filter(e=>main.has(e)).sort((a,b)=>a.localeCompare(b)),rest=l.filter(i=>!main.has(of(i)));
-    if(venue&&venue!='rest'&&!n[venue]||venue=='rest'&&!rest.length)venue=null;
-    const b=(k,name,year,c)=>`<button data-venue="${esc(k)}" aria-pressed="${(venue||'')==k}" title="${c} for your topics">${esc(name)}${year?` <span>${year}</span>`:''}</button>`;
-    lead=`<div class="venues" role="group" aria-label="Show one conference">${b('','All','',l.length)}${eds.map(e=>b(e,e.slice(0,-5),e.slice(-4),n[e])).join('')}${rest.length?b('rest','Others','',rest.length):''}</div><p class="intro">A new selection every week.</p>`;
-    if(venue)l=l.filter(i=>venue=='rest'?!main.has(of(i)):of(i)==venue);
+  if(tab=='conf'){                                   // All, then one line per year with every conference on it, also those with nothing out yet
+    const as=Object.fromEntries(feed.conferences.map(c=>[c.name.toLowerCase(),c.name])),of=i=>i.edition||(as[i.venue.slice(0,-5).toLowerCase()]||i.venue.slice(0,-5))+i.venue.slice(-5),papers=feed.items.filter(i=>i.kind=='paper'&&isConf(i)),n={},mine={};
+    for(const i of papers)n[of(i)]=(n[of(i)]||0)+1;for(const i of l)mine[of(i)]=(mine[of(i)]||0)+1;
+    const y0=feed.first_year,years=[...new Set([y0,y0+1,...papers.map(i=>+of(i).slice(-4))])].sort((a,b)=>(a<y0)-(b<y0)||a-b),known=new Set;
+    const b=(k,name,off)=>`<button data-venue="${esc(k)}" aria-pressed="${(venue||'')==k}"${off?' class="off"':''}>${esc(name)}</button>`;
+    const rows=years.map(y=>{
+      const has=k=>n[k+' '+y],names=[...new Set([...feed.conferences.filter(c=>has(c.name)||y>=y0&&(!c.years||(c.years=='odd')==(y%2==1))).map(c=>c.name),...Object.keys(n).filter(k=>k.endsWith(' '+y)&&n[k]>=5).map(k=>k.slice(0,-5))])].sort((a,b)=>a.localeCompare(b));
+      names.forEach(k=>known.add(k+' '+y));const rest=l.some(i=>of(i).endsWith(' '+y)&&!known.has(of(i)));
+      return names.length||rest?`<div class="vrow" role="group" aria-label="${y} conferences"><b>${y}</b><div>${names.map(k=>b(k+' '+y,k,!mine[k+' '+y])).join('')}${rest?b('rest '+y,'Others'):''}</div></div>`:''}).join('');
+    lead=`<div class="venues">${b('','All')}${rows}</div><p class="intro">A new selection every week.</p>`;
+    if(venue){
+      const r=venue.startsWith('rest ')&&venue.slice(5);l=l.filter(i=>r?of(i).endsWith(' '+r)&&!known.has(of(i)):of(i)==venue);
+      if(!l.length){el.innerHTML=lead.replace(/<p class="intro".*/,'')+empty(n[venue]?`None of the ${esc(venue)} papers here match your topics. Switch on another one above.`:`No ${esc(venue)} papers yet. They will appear here once they are out.`);return}
+    }
   }else if(tab=='workshops')lead='<p class="intro">Submission dates for conferences are checked daily. Workshops with a date were picked by hand, so confirm it on their site.</p>';
   const show=l.slice(0,more[tab]||9);
   el.innerHTML=l.length?`${lead}<div class="list">${show.map(i=>item(i)).join('')}</div>${l.length>show.length?`<button class="more" data-more>Show more</button>`:''}`:empty('Nothing here for your topics yet. Switch on another one above.');
@@ -395,7 +402,7 @@ $('#list').addEventListener('click',e=>{
   if(save){if(st.saved[save])delete st.saved[save];else{const{text,...i}=feed.items.find(i=>i.id==save);st.saved[save]={...i,abs:text?1:0}}keep();list();refocus(`[data-save="${CSS.escape(save)}"]`)}
   if(send)share(known(send));
   if(what)pop(b.dataset.for,what);
-  if('venue'in b.dataset){const v=b.dataset.venue;venue=v&&v!=venue?v:null;delete more.conf;list();refocus(`[data-venue="${CSS.escape(venue||'')}"]`);const on=$('.venues [aria-pressed=true]'),row=$('.venues');if(on)row.scrollLeft=on.offsetLeft-row.offsetLeft-(row.clientWidth-on.offsetWidth)/2;return}
+  if('venue'in b.dataset){const v=b.dataset.venue;venue=v&&v!=venue?v:null;delete more.conf;list();refocus(`[data-venue="${CSS.escape(venue||'')}"]`);const on=$('.venues [aria-pressed=true]'),row=on?.parentElement;if(on?.closest('.vrow'))row.scrollLeft=on.offsetLeft-row.offsetLeft-(row.clientWidth-on.offsetWidth)/2;return}
   if('all'in b.dataset)return showAll(true);
   if('more'in b.dataset){more[tab]=(more[tab]||9)+12;list()}
 });

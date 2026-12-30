@@ -1,9 +1,8 @@
 """Conference papers and deadlines.
 
 Papers come from the public pages of each conference's own site: its lists of orals, spotlights,
-highlights and awards. Pages that robots.txt closes to robots are not read. Only the newest year that
-has papers is used, so a conference with nothing for this year shows last year's, and next year's
-takes over by itself. An edition is read again once a week.
+highlights and awards. Pages that robots.txt closes to robots are not read. Years from config's
+first_year on are kept side by side. A conference with nothing that recent shows its newest year. An edition is read again once a week.
 Deadlines come from the open list at github.com/ccfddl/ccf-deadlines (MIT).
 """
 import csv, datetime as dt, html, io, json, re, time, urllib.error, urllib.parse, urllib.robotparser
@@ -156,7 +155,7 @@ def noted(get, name, year):
 
 READERS = {"3dv": threedv, "uai": uai, "tmlr": tmlr}
 
-def papers(get, make, gist, cfg, state, now, lookup=lambda titles: {}):
+def papers(get, make, gist, cfg, state, now, lookup=lambda titles: {}, first=2026):
     """New or re-read editions as items. `state` remembers what was read and is updated in place."""
     out = []
     for c in cfg:
@@ -164,7 +163,7 @@ def papers(get, make, gist, cfg, state, now, lookup=lambda titles: {}):
         for year in range(now.year + 1, now.year - 2, -1):
             name = f"{c['name']} {year}"
             old = state.get(name)
-            if have: break                         # the newest year that has papers is enough
+            if have and year < first: break        # every year from `first` on, or else just the newest one there is
             if old and (now.date() - dt.date.fromisoformat(old["read"])).days < 7:
                 have.append(name); continue
             try:

@@ -187,7 +187,7 @@ def conferences():
     import venues
     path = OUT.with_name("editions.json")
     state = json.loads(path.read_text()) if path.exists() else {}
-    out = venues.papers(get, item, gist, CFG["conferences"], state, NOW, by_title) + venues.workshops(get, item, short, CFG["conferences"], NOW)
+    out = venues.papers(get, item, gist, CFG["conferences"], state, NOW, by_title, CFG["first_year"]) + venues.workshops(get, item, short, CFG["conferences"], NOW)
     if not state:
         raise RuntimeError("no conference programme could be read")
     path.parent.mkdir(exist_ok=True)
@@ -370,7 +370,7 @@ def stale(venue, editions):
     m = re.match(r"(.+) (20\d\d)$", venue or "")
     if not m: return False
     newest = [int(e[-4:]) for e in editions if e[:-5] == m[1]]
-    return int(m[2]) < (newest[0] if newest else (NOW - dt.timedelta(days=120)).year)
+    return int(m[2]) < (min(newest) if newest else (NOW - dt.timedelta(days=120)).year)
 
 def prune(items, wanted=(), editions=()):
     """Drop old and off-topic items; keep unproven arXiv papers only when they match closely."""
@@ -501,7 +501,7 @@ def main():
     for i in items:
         i["text"] = i.get("text", "")[:TEXT]
     feed = {"updated": NOW.isoformat(timespec="minutes"), "status": status, "hot": hot,
-            "areas": CFG["areas"], "topics": [{k: t[k] for k in ("id", "name", "area", "about")} for t in CFG["topics"]], "items": items}
+            "areas": CFG["areas"], "conferences": [{k: x[k] for k in ("name", "years") if k in x} for x in CFG["conferences"]], "first_year": CFG["first_year"], "topics": [{k: t[k] for k in ("id", "name", "area", "about")} for t in CFG["topics"]], "items": items}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(feed, ensure_ascii=False, indent=1))
     lean(feed)

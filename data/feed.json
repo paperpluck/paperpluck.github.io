@@ -61606,5 +61606,46 @@
    "quality": 0.12,
    "id": "siggraph2027"
   }
- ]
+ ],
+ "conferences": [
+  {
+   "name": "NeurIPS"
+  },
+  {
+   "name": "CVPR"
+  },
+  {
+   "name": "ICLR"
+  },
+  {
+   "name": "ICML"
+  },
+  {
+   "name": "ICCV",
+   "years": "odd"
+  },
+  {
+   "name": "ECCV",
+   "years": "even"
+  },
+  {
+   "name": "AISTATS"
+  },
+  {
+   "name": "3DV"
+  },
+  {
+   "name": "UAI"
+  },
+  {
+   "name": "TMLR"
+  },
+  {
+   "name": "SIGGRAPH"
+  },
+  {
+   "name": "SIGGRAPH Asia"
+  }
+ ],
+ "first_year": 2026
 }
