@@ -694,6 +694,34 @@
    "name": "AISTATS",
    "host": "virtual.aistats.org",
    "month": 5
+  },
+  {
+   "name": "3DV",
+   "reader": "3dv",
+   "month": 3
+  },
+  {
+   "name": "UAI",
+   "reader": "uai",
+   "month": 8
+  },
+  {
+   "name": "TMLR",
+   "reader": "tmlr",
+   "month": 12,
+   "least": 15
+  },
+  {
+   "name": "SIGGRAPH",
+   "reader": "noted",
+   "month": 7,
+   "least": 10
+  },
+  {
+   "name": "SIGGRAPH Asia",
+   "reader": "noted",
+   "month": 12,
+   "least": 10
   }
  ],
  "first_topics": [

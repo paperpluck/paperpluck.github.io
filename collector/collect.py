@@ -167,12 +167,27 @@ def complete(items):
         time.sleep(8)
     print(f"  whole abstracts fetched: {n} of {len(ids)}")
 
+def by_title(titles):
+    """arXiv id and abstract for papers known only by title, eight titles to a question."""
+    import venues
+    ns, out = {"a": "http://www.w3.org/2005/Atom"}, {}
+    want = {venues.norm(t) for t in titles}
+    for k in range(0, len(titles), 8):
+        ask = " OR ".join('ti:"%s"' % re.sub(r"[^A-Za-z0-9]+", " ", t).strip() for t in titles[k:k + 8])
+        q = urllib.parse.urlencode({"search_query": ask, "max_results": 40})
+        for e in ET.fromstring(get("https://export.arxiv.org/api/query?" + q)).findall("a:entry", ns):
+            t = venues.norm(clean(e.findtext("a:title", "", ns)))
+            if t in want: out[t] = (arxiv_id(e.findtext("a:id", "", ns)), clean(e.findtext("a:summary", "", ns)))
+        time.sleep(8)
+    print(f"    found on arXiv by title: {len(out)} of {len(want)}")
+    return out
+
 def conferences():
     """Orals, spotlights, highlights and awards of each conference's newest year (see venues.py)."""
     import venues
     path = OUT.with_name("editions.json")
     state = json.loads(path.read_text()) if path.exists() else {}
-    out = venues.papers(get, item, gist, CFG["conferences"], state, NOW) + venues.workshops(get, item, short, CFG["conferences"], NOW)
+    out = venues.papers(get, item, gist, CFG["conferences"], state, NOW, by_title) + venues.workshops(get, item, short, CFG["conferences"], NOW)
     if not state:
         raise RuntimeError("no conference programme could be read")
     path.parent.mkdir(exist_ok=True)

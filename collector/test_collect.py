@@ -91,6 +91,28 @@ figures._robots.clear()
 LINKS = '<a href="https://arxiv.org/x">arXiv</a>License: arXiv.org perpetual<a href="https://other.github.io/x">[3]</a><a href="http://mine.example/city">our <b>website</b></a>'
 w = {"title": "x"}
 assert figures.paper_figure(lambda u, **k: b"" if "robots" in u else LINKS.encode(), "2612.00001", w) is None and w["project"] == "https://mine.example/city", w
+import venues as v
+v.time.sleep = lambda s: None
+WEB = {"3dvconf.github.io/2026/schedule.csv": 'ID,Title,Decision,Oral Session,Authors,PDF Link,Abstract\n1,"Fur, Reconstructed",Accept (Oral),2,"A B, C D",https://openreview.net/forum?id=a,"Fur is hard, we do it."\n2,Plain poster,Accept (Poster),,E F,,x\n3,Point tracks,Accept (Poster),,G H,,y\n',
+       "3dvconf.github.io/2026/award_candidates.csv": "ID,Title\n3,Point tracks\n",
+       "3dvconf.github.io/2026/awards/": '<p><strong style="color:red">Best Paper Runner Up Award</strong>:<br /> <strong>Fur, Reconstructed<br /></strong> A B</p>',
+       "www.auai.org/uai2026/accepted_papers": '<td><h5 id="216"> ID: 216 </h5></td><td><h4> Safe &amp; sound inference </h4><!-- Author list --> A B, C D <br><h5>[<a href="https://openreview.net/forum?id=n" target="_blank">OpenReview</a>]</h5><span data-toggle="collapse"> <b>Abstract</b> <b class="caret"></b></span><div id="paper-216" class="collapse"> We infer things. </div></td>',
+       "jmlr.org/tmlr/papers/": '<li class="item featured "><h4><a href="https://openreview.net/pdf?id=q"><b>Images to signals?</b></a></h4><p><i>A B, C D</i>, October 2026 <br>[<a href="https://openreview.net/forum?id=q">openreview</a>]</p></li><li class="item nocertificate "><h4>No</h4><p><i>X</i>, October 2026 [<a href="https://openreview.net/forum?id=z">o</a>]</p></li>'}
+def web(url, *a, **k):
+    if url.endswith("robots.txt"): raise v.urllib.error.HTTPError(url, 404, "", {}, None)
+    return WEB[url[8:]].encode()
+d = v.threedv(web, 2026)
+assert {x["title"]: x["label"] for x in d.values()} == {"Fur, Reconstructed": "Best Paper Runner Up", "Point tracks": "Award candidate"} and d["furreconstructed"]["text"] == "Fur is hard, we do it.", d
+u = list(v.uai(web, 2026).values())[0]
+assert (u["title"], u["by"], u["text"], u["url"]) == ("Safe & sound inference", "A B, C D", "We infer things.", "https://openreview.net/forum?id=n"), u
+t = v.tmlr(web, 2026)
+assert [(x["title"], x["label"], x["date"]) for x in t.values()] == [("Images to signals?", "Featured", "2026-10-15")] and not v.tmlr(web, 2025), t
+state = {}
+got = v.papers(web, c.item, c.gist, [{"name": "TMLR", "reader": "tmlr", "month": 12, "least": 1}], state, c.dt.datetime(2026, 12, 30), lambda ts: {"imagestosignals": ("2610.00001", "The whole abstract.")})
+assert got[0]["arxiv"] == "2610.00001" and got[0]["text"] == "The whole abstract." and got[0]["edition"] == "TMLR 2026" and list(state) == ["TMLR 2026"]
+N = "<feed xmlns='http://www.w3.org/2005/Atom' xmlns:x='http://arxiv.org/schemas/atom'>" + "".join(f"<entry><id>http://arxiv.org/abs/2605.0000{n}v2</id><title>Splat {n}</title><summary>s</summary><author><name>A B</name></author><x:comment>{t}</x:comment></entry>" for n, t in enumerate(["Accepted to SIGGRAPH 2026", "SIGGRAPH Asia 2026", "Submitted to SIGGRAPH 2026"])) + "</feed>"
+assert [p["url"] for p in v.noted(lambda *a, **k: N.encode(), "SIGGRAPH", 2026).values()] == ["https://arxiv.org/abs/2605.00000"]
+v._rules.clear()
 import cards
 assert not c.backed({"signals": {}, "evidence": []}) and c.backed({"signals": {"upvotes": 3}, "evidence": []}) and c.backed({"signals": {}, "venue": "ECCV 2026"})
 assert c.stale("NeurIPS 2025", ["NeurIPS 2026"]) and not c.stale("ICCV 2025", ["ICCV 2025"]) and not c.stale("CVPR 2027", ["CVPR 2026"]) and not c.stale(None, [])
