@@ -102,8 +102,6 @@ main{padding-block:1.8rem 3.5rem;min-height:60vh}
 .act button[aria-pressed=true]{color:var(--accent);font-weight:700}
 .when{color:var(--muted);font-size:.88rem;margin-top:.1rem}
 
-.venues{margin:-.4rem 0 .6rem}.vrow{display:flex;align-items:baseline;gap:1.5rem}.vrow>b{flex:none;width:2.6rem;font-weight:400;color:var(--muted);font-size:.92rem}.vrow>div{display:flex;flex-wrap:wrap;gap:0 1.4rem}.venues button{min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink);font-weight:600}.venues .off{color:var(--muted);font-weight:400}.venues button:hover{border-bottom-color:var(--line)}.venues button[aria-pressed=true]{border-bottom-color:var(--accent);color:var(--accent)}
-@media(max-width:44rem){.vrow{gap:.8rem}.vrow>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-1.25rem;padding-right:1.25rem}.vrow>div::-webkit-scrollbar{display:none}.venues button{flex:none}}
 .intro{color:var(--muted);margin-bottom:1.2rem}
 #pop{width:min(100% - 2rem,42rem);max-height:min(85vh,46rem);padding:0;border:1px solid var(--line);border-radius:.8rem;background:var(--background);color:var(--ink);box-shadow:0 1.2rem 3.5rem rgb(9 20 35/.35)}#pop::backdrop{background:rgb(12 20 30/.5)}
 #pop .x{position:sticky;top:0;display:block;width:100%;padding:.5rem;background:var(--background);line-height:0}#pop .x button{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none}#pop .x button:hover{background:var(--off)}#pop .x svg{width:1.2rem;height:1.2rem;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
@@ -153,7 +151,7 @@ footer p{max-width:72ch;margin-bottom:.6rem}footer summary{cursor:pointer;min-he
 {
 const $=s=>document.querySelector(s),KEY='paper-signal-v1',DAY=864e5;
 const HALF={paper:25,conference:500,article:100,tutorial:400};      // days until freshness halves
-let st={on:['genmodels','rendering','threed','inverse','probabilistic','representation'],own:[],saved:{},hidden:[]},feed=null,tab='today',more={},area=null,venue=null;
+let st={on:['genmodels','rendering','threed','inverse','probabilistic','representation'],own:[],saved:{},hidden:[]},feed=null,tab='today',more={},area=null;
 if(location.hash.startsWith('#from=')){               // topics and saved papers brought over from the old address, once
   try{const o=JSON.parse(decodeURIComponent(location.hash.slice(6))),str=x=>typeof x=='string',ok=i=>i&&str(i.id)&&str(i.title)&&str(i.date)&&Array.isArray(i.evidence)&&i.rel&&typeof i.rel=='object';
     const now=JSON.parse(localStorage.getItem(KEY)||'{}');
@@ -355,20 +353,9 @@ function list(){
   const gone=i=>i.due?local(i.due)<Date.now()-DAY:false;
   if(tab=='workshops')l.sort((a,b)=>gone(a)-gone(b)||((a.due||'9999')<(b.due||'9999')?-1:1));
   let lead='';
-  if(tab=='conf'){                                   // All, then one line per year with every conference on it, also those with nothing out yet
-    const as=Object.fromEntries(feed.conferences.map(c=>[c.name.toLowerCase(),c.name])),of=i=>i.edition||(as[i.venue.slice(0,-5).toLowerCase()]||i.venue.slice(0,-5))+i.venue.slice(-5),papers=feed.items.filter(i=>i.kind=='paper'&&isConf(i)),n={},mine={};
-    for(const i of papers)n[of(i)]=(n[of(i)]||0)+1;for(const i of l)mine[of(i)]=(mine[of(i)]||0)+1;
-    const y0=feed.first_year,years=[...new Set([y0,y0+1,...papers.map(i=>+of(i).slice(-4))])].sort((a,b)=>(a<y0)-(b<y0)||a-b),known=new Set;
-    const b=(k,name,off)=>`<button data-venue="${esc(k)}" aria-pressed="${(venue||'')==k}"${off?' class="off"':''}>${esc(name)}</button>`;
-    const rows=years.map(y=>{
-      const has=k=>n[k+' '+y],names=[...new Set([...feed.conferences.filter(c=>has(c.name)||y>=y0&&(!c.years||(c.years=='odd')==(y%2==1))).map(c=>c.name),...Object.keys(n).filter(k=>k.endsWith(' '+y)&&n[k]>=5).map(k=>k.slice(0,-5))])].sort((a,b)=>a.localeCompare(b));
-      names.forEach(k=>known.add(k+' '+y));const rest=l.some(i=>of(i).endsWith(' '+y)&&!known.has(of(i)));
-      return names.length||rest?`<div class="vrow" role="group" aria-label="${y} conferences"><b>${y}</b><div>${names.map(k=>b(k+' '+y,k,!mine[k+' '+y])).join('')}${rest?b('rest '+y,'Others'):''}</div></div>`:''}).join('');
-    lead=`<div class="venues">${b('','All')}${rows}</div><p class="intro">A new selection every week.</p>`;
-    if(venue){
-      const r=venue.startsWith('rest ')&&venue.slice(5);l=l.filter(i=>r?of(i).endsWith(' '+r)&&!known.has(of(i)):of(i)==venue);
-      if(!l.length){el.innerHTML=lead.replace(/<p class="intro".*/,'')+empty(n[venue]?`None of the ${esc(venue)} papers here match your topics. Switch on another one above.`:`No ${esc(venue)} papers yet. They will appear here once they are out.`);return}
-    }
+  if(tab=='conf'){
+    const eds=[...new Set(l.map(i=>i.edition).filter(Boolean))].sort((a,b)=>b.slice(-4)-a.slice(-4)||a.localeCompare(b)),years=[...new Set(eds.map(e=>e.slice(-4)))];
+    if(eds.length)lead=`<p class="intro">A new selection every week from ${years.map(y=>esc(eds.filter(e=>e.endsWith(y)).map(e=>e.slice(0,-5)).join(', ')+' '+y)).join(' and ')}.</p>`;
   }else if(tab=='workshops')lead='<p class="intro">Submission dates for conferences are checked daily. Workshops with a date were picked by hand, so confirm it on their site.</p>';
   const show=l.slice(0,more[tab]||9);
   el.innerHTML=l.length?`${lead}<div class="list">${show.map(i=>item(i)).join('')}</div>${l.length>show.length?`<button class="more" data-more>Show more</button>`:''}`:empty('Nothing here for your topics yet. Switch on another one above.');
@@ -402,7 +389,6 @@ $('#list').addEventListener('click',e=>{
   if(save){if(st.saved[save])delete st.saved[save];else{const{text,...i}=feed.items.find(i=>i.id==save);st.saved[save]={...i,abs:text?1:0}}keep();list();refocus(`[data-save="${CSS.escape(save)}"]`)}
   if(send)share(known(send));
   if(what)pop(b.dataset.for,what);
-  if('venue'in b.dataset){const v=b.dataset.venue;venue=v&&v!=venue?v:null;delete more.conf;list();refocus(`[data-venue="${CSS.escape(venue||'')}"]`);const on=$('.venues [aria-pressed=true]'),row=on?.parentElement;if(on?.closest('.vrow'))row.scrollLeft=on.offsetLeft-row.offsetLeft-(row.clientWidth-on.offsetWidth)/2;return}
   if('all'in b.dataset)return showAll(true);
   if('more'in b.dataset){more[tab]=(more[tab]||9)+12;list()}
 });
