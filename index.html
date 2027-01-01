@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PaperPluck</title>
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/site.webmanifest?v=2">
 <meta name="description" content="Five things worth reading in AI today, picked for your interests.">
 <meta name="claude:search" content="A daily reading page for AI research. A map of tiles shows the topics trending among this week's voted papers, and tapping one lists its papers. Five collapsible areas below choose the reader's own topics, today's five picks appear as cards with a one-line summary, the problem and the solution, and tabs lead to conference papers, new papers, articles, tutorials and deadlines. Each item cites its source. A trending papers feed or research radar.">
 <link rel="canonical" href="https://paperpluck.github.io/">
@@ -73,7 +73,7 @@ h1{display:flex;align-items:center;gap:.55rem;font-size:1.5rem;font-weight:800;l
 @media(max-width:44rem){.bar{gap:.7rem}.ownh p{order:3;flex-basis:100%}.ownh h2{margin-right:auto}#map{height:440px}.tile:not(.big) .n{padding:1.3rem .5rem .45rem;font-size:.84rem;letter-spacing:-.015em}.tile:not(.big) .n small{font-size:.8rem;letter-spacing:0}.tile .k{top:.35rem;right:.35rem;width:1.25rem;height:1.25rem}.lead{margin-top:.5rem}.chip{min-height:44px;padding:0 .85rem;font-size:.92rem}#areas{grid-template-columns:1fr;gap:.45rem}.area,.panel{order:0}.area small{-webkit-line-clamp:1}}
 </style>
 <header class="w">
- <div class="bar"><h1><img src="/icon-192.png" alt="" width="38" height="38">PaperPluck</h1><button id="savedBtn" aria-pressed="false">Saved</button></div>
+ <div class="bar"><h1><img src="/icon-192.png?v=2" alt="" width="38" height="38">PaperPluck</h1><button id="savedBtn" aria-pressed="false">Saved</button></div>
  <p id="about">PaperPluck finds AI research worth reading, from new papers and top conferences to blogs and tutorials. Pick your topics and get five things to read each day, with short summaries.</p>
  <div class="lead"><h2>Trending in AI this week</h2><p id="state">Tap a tile to look inside it.</p></div>
  <div id="map" role="group" aria-label="Trending topics, sized by this week’s votes"></div>
