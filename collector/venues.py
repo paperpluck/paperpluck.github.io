@@ -160,7 +160,7 @@ def papers(get, make, gist, cfg, state, now, lookup=lambda titles: {}):
     out = []
     for c in cfg:
         have = []
-        for year in range(now.year + 1, now.year - 2, -1):
+        for year in range(now.year + 1, now.year - 3, -1):
             name = f"{c['name']} {year}"
             old = state.get(name)
             if have: break                         # the newest year replaces the one before it

@@ -117,6 +117,11 @@ v.READERS["toy"] = lambda get, year: full(tiny.get(year, 0))
 run = lambda st: (v.papers(web, c.item, c.gist, [{"name": "TOY", "reader": "toy", "month": 6}], st, c.dt.datetime(2026, 12, 30)), sorted(st))[1]
 old = {"TOY 2026": {"read": "2026-12-29", "papers": 100}}
 assert run(dict(old)) == ["TOY 2027"], "a full new year replaces the old one"
+tiny[2027] = tiny[2026] = 0; tiny[2025] = 50
+v_now = c.dt.datetime(2027, 1, 1); st = {"TOY 2025": {"read": "2026-12-28", "papers": 50}}
+v.papers(web, c.item, c.gist, [{"name": "TOY", "reader": "toy", "month": 10}], st, v_now)
+assert list(st) == ["TOY 2025"], "a conference held every other year must survive New Year"
+tiny[2026] = 100
 tiny[2027] = 8
 assert run(dict(old)) == ["TOY 2026"], "a list that has just started must not"
 v._rules.clear()

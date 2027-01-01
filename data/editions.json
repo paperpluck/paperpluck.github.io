@@ -42,5 +42,9 @@
  "SIGGRAPH Asia 2026": {
   "read": "2026-12-30",
   "papers": 105
+ },
+ "ICCV 2025": {
+  "read": "2026-12-28",
+  "papers": 327
  }
 }
